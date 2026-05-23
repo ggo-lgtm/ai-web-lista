@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI & Web Knowledge Repository - Panel de Control</title>
+  
+  <!-- Tailwind CSS CDN para estilos y animaciones fluidas -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts para máxima legibilidad tipográfica -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome para iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              950: '#1e1b4b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Estilos de scroll elegantes para entorno claro */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Top Navigation & Branding -->
+  <header class="border-b border-slate-200 bg-white/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-gradient-to-br from-brand-500 to-indigo-700 rounded-xl shadow-md shadow-brand-500/20">
+          <i class="fa-solid fa-brain text-white text-md"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+            AI & Web Knowledge
+          </h1>
+          <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">Repository & Classifier</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <!-- Badge de Modo de Almacenamiento -->
+        <div id="operationModeBadge" class="hidden sm:flex items-center space-x-1.5 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-bold text-slate-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500" id="operationModeDot"></span>
+          <span id="operationModeText">Modo Local</span>
+        </div>
+        
+        <button id="btnOpenSettings" class="px-3 py-1.5 text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 rounded-lg border border-slate-200 hover:border-slate-300 transition flex items-center space-x-1.5 shadow-sm">
+          <i class="fa-solid fa-sliders text-slate-500"></i>
+          <span>Configuración API</span>
+        </button>
+        <span class="flex h-2.5 w-2.5 relative">
+          <span id="apiStatusIndicator" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+          <span id="apiStatusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- Banner de alerta sobre modo local -->
+    <div id="apiStatusAlertBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-amber-800">
+      <div class="flex items-start space-x-3">
+        <i class="fa-solid fa-triangle-exclamation text-xl text-amber-500 mt-0.5 animate-pulse"></i>
+        <div>
+          <h4 class="font-bold text-sm" id="alertBannerTitle">Funcionando en Almacenamiento de Respaldo Local</h4>
+          <p class="text-xs text-amber-700 mt-0.5" id="alertBannerDesc">
+            Los datos se almacenan temporalmente en el navegador. Conecta la API de Google Apps Script para guardar en tu Google Sheets en tiempo real de forma multidispositivo.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <button id="btnTroubleshoot" class="bg-white hover:bg-slate-50 text-slate-700 text-xs px-3 py-1.5 rounded-lg border border-slate-200 font-semibold transition">
+          Guía CORS / Errores
+        </button>
+        <button onclick="document.getElementById('btnOpenSettings').click()" class="bg-brand-500 hover:bg-brand-600 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition">
+          Configurar URL
+        </button>
+      </div>
+    </div>
+
+    <!-- Formulario Superior de una sola columna -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm overflow-hidden relative">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-indigo-600"></div>
+      <div class="flex items-center space-x-2.5 mb-5">
+        <i class="fa-solid fa-cloud-arrow-up text-brand-500"></i>
+        <h2 class="text-xs font-extrabold tracking-wider text-slate-700 uppercase">Registrar Nuevo Enlace</h2>
+      </div>
+
+      <form id="resourceForm" class="space-y-4">
+        <!-- Grid adaptable de 1 columna a 3 columnas para optimizar espacio superior -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          
+          <!-- URL Principal -->
+          <div class="space-y-1.5 md:col-span-2">
+            <label for="urlInput" class="block text-[10px] font-bold text-slate-500 tracking-wider uppercase">URL de la Web *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i class="fa-solid fa-globe text-xs"></i>
+              </span>
+              <input type="url" id="urlInput" placeholder="https://ejemplo.com" required
+                class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+            </div>
+          </div>
+
+          <!-- Esquema de Precios / Oferta -->
+          <div class="space-y-1.5">
+            <label for="ofertaInput" class="block text-[10px] font-bold text-slate-500 tracking-wider uppercase">Esquema de Precios</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i class="fa-solid fa-tags text-[10px]"></i>
+              </span>
+              <select id="ofertaInput" 
+                class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition appearance-none cursor-pointer">
+                <option value="Gratis" selected>Gratis (Free / Freemium)</option>
+                <option value="Pago">Pago (Premium / Licencia)</option>
+              </select>
+              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-slate-400">
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Entrada de Fuente / Tutorial -->
+          <div class="space-y-1.5 md:col-span-2">
+            <label for="tutorialInput" class="block text-[10px] font-bold text-slate-500 tracking-wider uppercase">Tutorial / Fuente (URL Opcional)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i class="fa-solid fa-link text-xs"></i>
+              </span>
+              <input type="url" id="tutorialInput" placeholder="https://youtube.com/... o enlace de origen"
+                class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+            </div>
+          </div>
+
+          <!-- Botón de Registro alineado -->
+          <div class="flex items-end">
+            <button type="submit" id="btnSubmit" class="w-full bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold shadow-md shadow-brand-500/10 transition-all duration-150 flex items-center justify-center space-x-2 active:scale-[0.98]">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Analizar y Registrar</span>
+            </button>
+          </div>
+
+        </div>
+
+        <p class="text-[10px] text-slate-400 leading-relaxed" id="formUrlTip">
+          El backend de Google Apps Script extraerá de forma automática el título, descripción y categorizará dinámicamente tu recurso.
+        </p>
+      </form>
+    </div>
+
+    <!-- Buscador y Categorías de ancho completo -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+      <!-- Input de Búsqueda -->
+      <div class="relative">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </span>
+        <input type="text" id="searchInput" placeholder="Buscar por nombre, palabras clave o descripción en tiempo real..."
+          class="w-full pl-9 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition" autocomplete="off">
+      </div>
+
+      <!-- Pestañas horizontales para Categorías -->
+      <div class="space-y-2">
+        <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Filtrar por Categoría Inteligente</span>
+        <div id="categoryFilterContainer" class="flex flex-wrap gap-1.5 pt-1 max-h-40 overflow-y-auto pr-1">
+          <!-- Cargado de forma dinámica -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Estado / Conteo -->
+    <div class="flex items-center justify-between px-1">
+      <p class="text-[11px] sm:text-xs text-slate-600">
+        Encontrados: <span id="counterFiltered" class="font-extrabold text-brand-600">0</span> de <span id="counterTotal" class="text-slate-800 font-semibold">0</span> recursos registrados
+      </p>
+      <div class="flex items-center space-x-2">
+        <span id="syncIndicator" class="hidden text-[10px] text-slate-500 flex items-center space-x-1">
+          <i class="fa-solid fa-cloud-arrow-up text-brand-500"></i>
+          <span>Sincronizado con Sheets</span>
+        </span>
+        <button id="btnReload" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="Refrescar Datos">
+          <i class="fa-solid fa-arrows-rotate text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Skeletons / Carga activa en diseño claro -->
+    <div id="loadingState" class="hidden py-20 flex flex-col items-center justify-center space-y-4 bg-white border border-slate-200 rounded-2xl">
+      <div class="relative flex items-center justify-center">
+        <div class="w-12 h-12 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin"></div>
+        <i class="fa-solid fa-bolt-lightning text-brand-500 text-xs absolute"></i>
+      </div>
+      <div class="text-center px-4">
+        <h4 class="text-xs font-bold text-slate-800" id="loadingTitle">Procesando y extrayendo metadatos...</h4>
+        <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto" id="loadingDesc">La nube de Google está descargando el HTML remoto, resolviendo redirecciones y analizando el contenido.</p>
+      </div>
+    </div>
+
+    <!-- Estado Vacío -->
+    <div id="emptyState" class="hidden py-20 flex flex-col items-center justify-center text-center space-y-4 bg-white border border-slate-200 rounded-2xl">
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+        <i class="fa-solid fa-folder-open text-slate-400 text-xl"></i>
+      </div>
+      <div class="space-y-1">
+        <h4 class="text-xs font-bold text-slate-800">No se encontraron registros</h4>
+        <p class="text-[11px] text-slate-500 max-w-xs px-4 mx-auto">Prueba buscando otros términos o inserta un nuevo enlace web en el formulario superior.</p>
+      </div>
+    </div>
+
+    <!-- Vista Desktop (Tabla Completa con Columna Tutorial) -->
+    <div id="desktopTableView" class="hidden lg:block bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <th class="p-4 pl-6">Nombre</th>
+              <th class="p-4">Categoría</th>
+              <th class="p-4">Descripción</th>
+              <th class="p-4 text-center">Oferta</th>
+              <th class="p-4 text-center">Acceso</th>
+              <th class="p-4 text-right pr-6">Tutorial / Fuente</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-xs text-slate-700">
+            <!-- Inyección dinámica vía JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Vista Mobile (Tarjetas Adaptables) -->
+    <div id="mobileCardsView" class="block lg:hidden space-y-4">
+      <!-- Inyección dinámica móvil -->
+    </div>
+
+  </main>
+
+  <!-- Modal Manual (Fallback Local) -->
+  <div id="localInputModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white border border-slate-200 max-w-md w-full rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200" id="localInputModalContainer">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-2 bg-amber-500/10 rounded-lg text-amber-600 text-xs">
+            <i class="fa-solid fa-circle-info"></i>
+          </div>
+          <h3 class="font-bold text-xs tracking-tight uppercase text-slate-800">Metadatos Manuales (Modo Local)</h3>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-[11px] text-slate-500 leading-normal">
+          Debido a limitaciones de red CORS del navegador, ingresa manualmente los detalles de la web. El clasificador autodetectará la mejor categoría de forma local.
+        </p>
+        <div class="space-y-1.5">
+          <label for="localTitleInput" class="block text-[10px] font-bold text-slate-500 uppercase">Nombre / Título Web</label>
+          <input type="text" id="localTitleInput" placeholder="Ej. ChatGPT" required
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1">
+        </div>
+        <div class="space-y-1.5">
+          <label for="localDescInput" class="block text-[10px] font-bold text-slate-500 uppercase">Descripción de la Herramienta</label>
+          <textarea id="localDescInput" rows="3" placeholder="Ej. Plataforma conversacional de lenguaje inteligente desarrollada por OpenAI." required
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end space-x-3">
+        <button id="btnCancelLocal" class="px-4 py-2 text-xs font-semibold hover:bg-slate-100 text-slate-500 rounded-xl transition">Cancelar</button>
+        <button id="btnSaveLocal" class="px-4 py-2 text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white rounded-xl shadow-md transition">Guardar Localmente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Troubleshooting (CORS) -->
+  <div id="troubleshootModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white border border-slate-200 max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200" id="troubleshootModalContainer">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-2 bg-indigo-500/10 rounded-lg text-indigo-600 text-xs">
+            <i class="fa-solid fa-circle-question"></i>
+          </div>
+          <h3 class="font-bold text-xs tracking-tight uppercase text-slate-800">Guía CORS e Implementación de la API</h3>
+        </div>
+        <button id="btnCloseTrouble" class="p-1 text-slate-400 hover:text-slate-600 transition"><i class="fa-solid fa-xmark text-sm"></i></button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto text-slate-600">
+        <p class="text-xs leading-relaxed">
+          Si visualizas un mensaje <code class="text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-100 font-semibold">Failed to fetch</code>, se debe estrictamente a un desajuste de privilegios de acceso en Google Apps Script. Corrige siguiendo estos pasos:
+        </p>
+        
+        <div class="space-y-3">
+          <div class="flex items-start space-x-3">
+            <span class="w-5 h-5 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 mt-0.5">1</span>
+            <div>
+              <h4 class="text-xs font-bold text-slate-800">Quién tiene acceso: Cualquiera (Anyone)</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">En el editor de Apps Script, al pulsar <b>"Implementar > Nueva implementación"</b>, debes configurar bajo <i>"Quién tiene acceso"</i> a <b>"Cualquiera" (Anyone)</b>. De lo contrario, Google bloqueará las llamadas anónimas con error de red.</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-3">
+            <span class="w-5 h-5 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 mt-0.5">2</span>
+            <div>
+              <h4 class="text-xs font-bold text-slate-800">Ejecutar la App como "Tú"</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">Establece en <i>"Ejecutar como"</i> tu dirección de correo electrónico de Google. Esto otorgará al script el poder de escribir en tu Google Sheet de forma transparente.</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-3">
+            <span class="w-5 h-5 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 mt-0.5">3</span>
+            <div>
+              <h4 class="text-xs font-bold text-slate-800">Autorización e inicio</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">Al guardar tu implementación, Google te solicitará otorgar permisos. Haz clic en <i>"Configuración avanzada"</i> y selecciona <i>"Ir al proyecto (no seguro)"</i> para habilitarlo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+        <button id="btnCloseTroubleOk" class="px-4 py-2 text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white rounded-xl shadow-md transition">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Configuración de API -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white border border-slate-200 max-w-md w-full rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200" id="settingsModalContainer">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-2 bg-brand-500/10 rounded-lg text-brand-600 text-xs">
+            <i class="fa-solid fa-gears"></i>
+          </div>
+          <h3 class="font-bold text-xs tracking-tight uppercase text-slate-800">Conexión Google Sheets</h3>
+        </div>
+        <button id="btnCloseSettings" class="p-1 text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Selector de Modo de Almacenamiento -->
+        <div class="space-y-1.5">
+          <label for="backendStorageSelector" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Modo de Almacenamiento</label>
+          <select id="backendStorageSelector" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-brand-500">
+            <option value="cloud">Nube (Google Sheets con Apps Script)</option>
+            <option value="local">Local (Memoria Local del Navegador)</option>
+          </select>
+        </div>
+
+        <div class="space-y-2" id="settingsUrlSection">
+          <label for="modalApiUrl" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">URL de Google Apps Script (Web App)</label>
+          <input type="url" id="modalApiUrl" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            Pega aquí la URL que finaliza en <code class="text-brand-600">/exec</code> generada al publicar tu Apps Script.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[10px] text-slate-500 leading-relaxed space-y-1.5">
+          <span class="font-bold text-slate-700 block"><i class="fa-solid fa-circle-nodes text-brand-500 mr-1"></i> Estado del Entorno de Red:</span>
+          <p>La sincronización con la nube requiere permisos públicos configurados correctamente en la suite de Google.</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end space-x-3">
+        <button id="btnCancelSettings" class="px-4 py-2 text-xs font-semibold hover:bg-slate-100 text-slate-500 rounded-xl transition">
+          Cancelar
+        </button>
+        <button id="btnSaveSettings" class="px-4 py-2 text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white rounded-xl shadow-md transition">
+          Guardar Conexión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts de Notificaciones -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // --- CONFIGURACIÓN BASE POR DEFECTO ---
+    const WEB_APP_URL = ""; 
+
+    // --- VARIABLES DE ESTADO ---
+    let items = [];
+    let activeCategory = "Todas";
+    let searchFilter = "";
+    let isLocalModeActive = true; 
+    let tempLocalResource = null; 
+
+    // Matriz de Categorías Exactas (Diseño claro refinado con Tailwind)
+    const categoryConfig = {
+      "Todas": { icon: "fa-solid fa-cubes", bg: "bg-slate-100 text-slate-600 border-slate-200/60" },
+      "IA Video": { icon: "fa-solid fa-video", bg: "bg-purple-50 text-purple-700 border-purple-200" },
+      "IA Imagen": { icon: "fa-solid fa-image", bg: "bg-pink-50 text-pink-700 border-pink-200" },
+      "IA para copy": { icon: "fa-solid fa-file-signature", bg: "bg-amber-50 text-amber-700 border-amber-200" },
+      "IA app": { icon: "fa-solid fa-terminal", bg: "bg-blue-50 text-blue-700 border-blue-200" },
+      "IA SEO": { icon: "fa-solid fa-chart-line", bg: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      "IA Skills": { icon: "fa-solid fa-graduation-cap", bg: "bg-cyan-50 text-cyan-700 border-cyan-200" },
+      "IA música": { icon: "fa-solid fa-music", bg: "bg-rose-50 text-rose-700 border-rose-200" },
+      "IA agéntica": { icon: "fa-solid fa-robot", bg: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+      "IA prompts": { icon: "fa-solid fa-wand-magic-sparkles", bg: "bg-yellow-50 text-yellow-850 border-yellow-200" },
+      "Productividad": { icon: "fa-solid fa-clock", bg: "bg-green-50 text-green-700 border-green-200" },
+      "RRSS": { icon: "fa-solid fa-comments", bg: "bg-sky-50 text-sky-700 border-sky-200" },
+      "Entretenimiento": { icon: "fa-solid fa-gamepad", bg: "bg-orange-50 text-orange-700 border-orange-200" },
+      "Genérica": { icon: "fa-solid fa-box-archive", bg: "bg-slate-100 text-slate-500 border-slate-200" }
+    };
+
+    // Clasificador inteligente alternativo para ejecución en Frontend
+    const localClassifierRules = [
+      { name: "IA Video", keywords: ["video", "animation", "avatar", "clip", "movie", "motion", "deepfake", "runway", "sora"] },
+      { name: "IA Imagen", keywords: ["image", "photo", "drawing", "midjourney", "diffusion", "flux", "ilustracion", "diseño", "canvas"] },
+      { name: "IA para copy", keywords: ["copy", "writing", "texto", "redactar", "guion", "script", "blog", "article", "jasper"] },
+      { name: "IA app", keywords: ["app", "build", "code", "desarrollo", "coding", "software", "programar", "v0", "replit"] },
+      { name: "IA SEO", keywords: ["seo", "keyword", "palabras clave", "rank", "traffic", "search", "optimizacion", "ahrefs"] },
+      { name: "IA Skills", keywords: ["course", "learn", "aprender", "habilidades", "curso", "academy", "training"] },
+      { name: "IA música", keywords: ["music", "song", "audio", "sound", "voice", "voz", "sonido", "podcast", "suno", "udio"] },
+      { name: "IA agéntica", keywords: ["agent", "agente", "autonomous", "workflow", "automatizacion", "bot", "rpa", "crewai"] },
+      { name: "IA prompts", keywords: ["prompt", "ingeniería de prompts", "library", "biblioteca"] },
+      { name: "Productividad", keywords: ["productivity", "calendar", "notes", "organizar", "gestion", "tareas", "task", "notion"] },
+      { name: "RRSS", keywords: ["rrss", "social media", "instagram", "tiktok", "twitter", "linkedin", "post", "buffer"] },
+      { name: "Entretenimiento", keywords: ["game", "juego", "fun", "meme", "ocio", "entretenimiento"] }
+    ];
+
+    // Patrón de Getters para DOM en tiempo real
+    const elements = {
+      get urlInput() { return document.getElementById('urlInput'); },
+      get ofertaInput() { return document.getElementById('ofertaInput'); },
+      get tutorialInput() { return document.getElementById('tutorialInput'); },
+      get resourceForm() { return document.getElementById('resourceForm'); },
+      get btnSubmit() { return document.getElementById('btnSubmit'); },
+      get searchInput() { return document.getElementById('searchInput'); },
+      get categoryContainer() { return document.getElementById('categoryFilterContainer'); },
+      get counterFiltered() { return document.getElementById('counterFiltered'); },
+      get counterTotal() { return document.getElementById('counterTotal'); },
+      get loadingState() { return document.getElementById('loadingState'); },
+      get loadingTitle() { return document.getElementById('loadingTitle'); },
+      get loadingDesc() { return document.getElementById('loadingDesc'); },
+      get emptyState() { return document.getElementById('emptyState'); },
+      get desktopTableView() { return document.getElementById('desktopTableView'); },
+      get mobileCardsView() { return document.getElementById('mobileCardsView'); },
+      get tableBody() { return document.getElementById('tableBody'); },
+      get btnReload() { return document.getElementById('btnReload'); },
+      get syncIndicator() { return document.getElementById('syncIndicator'); },
+      
+      get operationModeBadge() { return document.getElementById('operationModeBadge'); },
+      get operationModeDot() { return document.getElementById('operationModeDot'); },
+      get operationModeText() { return document.getElementById('operationModeText'); },
+      
+      get btnOpenSettings() { return document.getElementById('btnOpenSettings'); },
+      get btnCloseSettings() { return document.getElementById('btnCloseSettings'); },
+      get btnCancelSettings() { return document.getElementById('btnCancelSettings'); },
+      get btnSaveSettings() { return document.getElementById('btnSaveSettings'); },
+      get settingsModal() { return document.getElementById('settingsModal'); },
+      get settingsModalContainer() { return document.getElementById('settingsModalContainer'); },
+      get modalApiUrl() { return document.getElementById('modalApiUrl'); },
+      get backendStorageSelector() { return document.getElementById('backendStorageSelector'); },
+      get settingsUrlSection() { return document.getElementById('settingsUrlSection'); },
+      
+      get apiStatusAlertBanner() { return document.getElementById('apiStatusAlertBanner'); },
+      get alertBannerTitle() { return document.getElementById('alertBannerTitle'); },
+      get alertBannerDesc() { return document.getElementById('alertBannerDesc'); },
+      get btnTroubleshoot() { return document.getElementById('btnTroubleshoot'); },
+      get apiStatusDot() { return document.getElementById('apiStatusDot'); },
+      get apiStatusIndicator() { return document.getElementById('apiStatusIndicator'); },
+      
+      get localInputModal() { return document.getElementById('localInputModal'); },
+      get localInputModalContainer() { return document.getElementById('localInputModalContainer'); },
+      get localTitleInput() { return document.getElementById('localTitleInput'); },
+      get localDescInput() { return document.getElementById('localDescInput'); },
+      get btnCancelLocal() { return document.getElementById('btnCancelLocal'); },
+      get btnSaveLocal() { return document.getElementById('btnSaveLocal'); },
+
+      get troubleshootModal() { return document.getElementById('troubleshootModal'); },
+      get troubleshootModalContainer() { return document.getElementById('troubleshootModalContainer'); },
+      get btnCloseTrouble() { return document.getElementById('btnCloseTrouble'); },
+      get btnCloseTroubleOk() { return document.getElementById('btnCloseTroubleOk'); }
+    };
+
+    /**
+     * Resuelve de dónde recuperar la API de Google Sheets
+     */
+    function getApiUrl() {
+      const saved = localStorage.getItem('knowledge_repository_api_url');
+      if (saved && saved.trim() !== "") return saved;
+      return WEB_APP_URL;
+    }
+
+    /**
+     * Determina el modo de almacenamiento definido por el usuario
+     */
+    function getStoragePreference() {
+      const pref = localStorage.getItem('knowledge_repository_storage_mode');
+      return pref ? pref : "cloud";
+    }
+
+    /**
+     * Evalúa el estado de configuración de red
+     */
+    function checkNetworkConfiguration() {
+      const storageMode = getStoragePreference();
+      const url = getApiUrl();
+      const hasUrl = (url && url.trim() !== "");
+
+      if (storageMode === "local" || !hasUrl) {
+        setUIModeLocal();
+        return false;
+      }
+      return true;
+    }
+
+    /**
+     * Cambia de manera interactiva la UI a Modo Local (Offline/Fallback)
+     */
+    function setUIModeLocal() {
+      isLocalModeActive = true;
+      if (elements.operationModeBadge) elements.operationModeBadge.classList.remove('hidden');
+      if (elements.operationModeDot) elements.operationModeDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse";
+      if (elements.operationModeText) elements.operationModeText.innerText = "Modo Local";
+      
+      if (elements.apiStatusDot) elements.apiStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500";
+      if (elements.apiStatusIndicator) elements.apiStatusIndicator.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+      
+      if (elements.apiStatusAlertBanner) elements.apiStatusAlertBanner.classList.remove('hidden');
+      if (elements.alertBannerTitle) elements.alertBannerTitle.innerText = "Funcionando en Modo de Almacenamiento Local";
+      if (elements.alertBannerDesc) elements.alertBannerDesc.innerText = "Configura la Web App de Google Apps Script para sincronizar en tiempo real con Google Sheets de forma global.";
+      
+      if (elements.formUrlTip) elements.formUrlTip.innerText = "Para evitar bloqueos de red local (CORS), en Modo Local rellenarás los metadatos de forma manual y asistida.";
+      if (elements.syncIndicator) elements.syncIndicator.classList.add('hidden');
+    }
+
+    /**
+     * Cambia de manera interactiva la UI a Modo Conectado en la Nube
+     */
+    function setUIModeCloud() {
+      isLocalModeActive = false;
+      if (elements.operationModeBadge) elements.operationModeBadge.classList.remove('hidden');
+      if (elements.operationModeDot) elements.operationModeDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+      if (elements.operationModeText) elements.operationModeText.innerText = "Modo Nube (Sheets)";
+      
+      if (elements.apiStatusDot) elements.apiStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+      if (elements.apiStatusIndicator) elements.apiStatusIndicator.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+      
+      if (elements.apiStatusAlertBanner) elements.apiStatusAlertBanner.classList.add('hidden');
+      if (elements.formUrlTip) elements.formUrlTip.innerText = "El backend de Google extraerá los metadatos y clasificará el recurso por ti en tiempo real.";
+      if (elements.syncIndicator) elements.syncIndicator.classList.remove('hidden');
+    }
+
+    /**
+     * Lanza Toasts interactivos sin bloquear hilos de ejecución
+     */
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = "p-4 rounded-xl border flex items-start space-x-3 shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto bg-white/95 backdrop-blur-md";
+      
+      let iconColor = "text-indigo-600";
+      let iconClass = "fa-circle-check";
+      let borderColor = "border-slate-200";
+      
+      if (type === 'error') {
+        iconColor = "text-red-500";
+        iconClass = "fa-circle-exclamation";
+        borderColor = "border-red-200";
+      } else if (type === 'warning') {
+        iconColor = "text-amber-500";
+        iconClass = "fa-triangle-exclamation";
+        borderColor = "border-amber-200";
+      }
+
+      toast.classList.add(borderColor);
+      
+      toast.innerHTML = `
+        <i class="fa-solid ${iconClass} ${iconColor} text-base mt-0.5 shrink-0"></i>
+        <div class="space-y-0.5">
+          <h4 class="text-xs font-bold text-slate-800">${title}</h4>
+          <p class="text-[10px] text-slate-500 leading-normal">${message}</p>
+        </div>
+      `;
+
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => { toast.remove(); }, 300);
+      }, 5500);
+    }
+
+    /**
+     * Trae de forma remota los registros en Sheets o los extrae de forma instantánea de LocalStorage si la red falla
+     */
+    async function fetchDatabase() {
+      const isCloudConfigured = checkNetworkConfiguration();
+
+      if (!isCloudConfigured) {
+        loadDatabaseFromLocal();
+        return;
+      }
+
+      const apiUrl = getApiUrl();
+      
+      if (elements.emptyState) elements.emptyState.classList.add('hidden');
+      if (elements.desktopTableView) elements.desktopTableView.classList.add('hidden');
+      if (elements.mobileCardsView) elements.mobileCardsView.classList.add('hidden');
+      
+      if (elements.loadingTitle) elements.loadingTitle.innerText = "Consultando base de datos en la nube...";
+      if (elements.loadingDesc) elements.loadingDesc.innerText = "Accediendo de forma segura a la hoja de cálculo de Google.";
+      if (elements.loadingState) elements.loadingState.classList.remove('hidden');
+
+      try {
+        const response = await fetch(apiUrl, { 
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-cache'
+        });
+        
+        if (!response.ok) throw new Error("Fallo en la comunicación con Google.");
+        
+        const result = await response.json();
+        if (result.status === "success") {
+          items = result.data || [];
+          // Guardar backup
+          localStorage.setItem('knowledge_repository_local_backup', JSON.stringify(items));
+          
+          setUIModeCloud();
+          renderCategories();
+          renderData();
+          showToast("Servidor Sincronizado", "Conexión activa. Sincronización con Google Sheets completada.", "success");
+        } else {
+          throw new Error(result.message || "Respuesta incompleta");
+        }
+      } catch (err) {
+        console.warn("Se ha detectado un fallo de red o CORS. Activando fallback local:", err);
+        setUIModeLocal();
+        
+        if (elements.alertBannerTitle) elements.alertBannerTitle.innerText = "Error de Conexión (Failed to fetch)";
+        if (elements.alertBannerDesc) elements.alertBannerDesc.innerText = "No pudimos conectar con tu Apps Script. Esto suele ocurrir si no has configurado el acceso a 'Cualquiera' (Anyone) al implementar.";
+        
+        showToast(
+          "Error de Red", 
+          "Failed to fetch: Trabajando temporalmente con datos de almacenamiento local.", 
+          "error"
+        );
+        
+        loadDatabaseFromLocal();
+      } finally {
+        if (elements.loadingState) elements.loadingState.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Lee la base de datos local y la asienta en la interfaz de usuario
+     */
+    function loadDatabaseFromLocal() {
+      const stored = localStorage.getItem('knowledge_repository_local_backup');
+      const mockInitial = [
+        { nombre: "Midjourney", categoria: "IA Imagen", descripcion: "Generador de imágenes artísticas altamente detalladas mediante prompts de texto.", oferta: "Pago", linkOficial: "https://midjourney.com", tutorial: "https://docs.midjourney.com" },
+        { nombre: "Notion AI", categoria: "Productividad", descripcion: "Espacio de trabajo equipado con asistentes de escritura inteligente.", oferta: "Gratis", linkOficial: "https://notion.so", tutorial: "" }
+      ];
+
+      if (stored) {
+        try {
+          items = JSON.parse(stored);
+        } catch (e) {
+          items = mockInitial;
+        }
+      } else {
+        items = mockInitial;
+        localStorage.setItem('knowledge_repository_local_backup', JSON.stringify(items));
+      }
+
+      renderCategories();
+      renderData();
+    }
+
+    /**
+     * Motor inteligente local de categorización basado en tu matriz de palabras clave
+     */
+    function classifyContentLocally(text) {
+      if (!text) return "Genérica";
+      const t = text.toLowerCase();
+      
+      for (let i = 0; i < localClassifierRules.length; i++) {
+        const rule = localClassifierRules[i];
+        for (let j = 0; j < rule.keywords.length; j++) {
+          if (t.includes(rule.keywords[j].toLowerCase())) {
+            return rule.name;
+          }
+        }
+      }
+      return "Genérica";
+    }
+
+    /**
+     * Handler principal para el envío del formulario
+     */
+    async function handleAddResource(e) {
+      e.preventDefault();
+
+      const urlValue = elements.urlInput ? elements.urlInput.value.trim() : "";
+      const ofertaValue = elements.ofertaInput ? elements.ofertaInput.value : "Gratis";
+      const tutorialValue = elements.tutorialInput ? elements.tutorialInput.value.trim() : "";
+
+      if (isLocalModeActive) {
+        tempLocalResource = {
+          url: urlValue,
+          oferta: ofertaValue,
+          tutorial: tutorialValue
+        };
+        
+        if (elements.localTitleInput) elements.localTitleInput.value = "";
+        if (elements.localDescInput) elements.localDescInput.value = "";
+        toggleLocalInputModal(true);
+      } else {
+        await handleAddResourceCloud(urlValue, ofertaValue, tutorialValue);
+      }
+    }
+
+    /**
+     * Envía la información de forma segura a Google Apps Script
+     */
+    async function handleAddResourceCloud(url, oferta, tutorial) {
+      if (elements.btnSubmit) {
+        elements.btnSubmit.disabled = true;
+        elements.btnSubmit.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> <span>Analizando metadatos...</span>`;
+      }
+      
+      if (elements.desktopTableView) elements.desktopTableView.classList.add('hidden');
+      if (elements.mobileCardsView) elements.mobileCardsView.classList.add('hidden');
+      if (elements.emptyState) elements.emptyState.classList.add('hidden');
+      
+      if (elements.loadingTitle) elements.loadingTitle.innerText = "Extrayendo información remota...";
+      if (elements.loadingDesc) elements.loadingDesc.innerText = "Google está analizando el HTML de la web de destino para extraer metadatos de SEO y clasificar tu enlace de manera predictiva.";
+      if (elements.loadingState) elements.loadingState.classList.remove('hidden');
+
+      const payload = {
+        url: url,
+        oferta: oferta,
+        tutorial: tutorial
+      };
+
+      try {
+        const apiUrl = getApiUrl();
+        
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          mode: 'cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error("Fallo de red al interactuar con el Apps Script.");
+
+        const result = await response.json();
+        if (result.status === "success") {
+          showToast(
+            "¡Recurso Guardado!", 
+            `Clasificado de forma automática en "${result.data.categoria}": ${result.data.nombre}`, 
+            "success"
+          );
+          if (elements.resourceForm) elements.resourceForm.reset();
+          await fetchDatabase();
+        } else {
+          throw new Error(result.message || "Fallo inesperado al procesar el servidor.");
+        }
+      } catch (err) {
+        console.error("Fallo al registrar en la nube, activando fallback local:", err);
+        showToast("Error de Envío", "No se ha podido procesar en la nube. Cambiando a ingreso local.", "warning");
+        
+        setUIModeLocal();
+        tempLocalResource = {
+          url: url,
+          oferta: oferta,
+          tutorial: tutorial
+        };
+        if (elements.localTitleInput) elements.localTitleInput.value = "";
+        if (elements.localDescInput) elements.localDescInput.value = "";
+        
+        if (elements.loadingState) elements.loadingState.classList.add('hidden');
+        toggleLocalInputModal(true);
+      } finally {
+        if (elements.btnSubmit) {
+          elements.btnSubmit.disabled = false;
+          elements.btnSubmit.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Analizar y Registrar</span>`;
+        }
+      }
+    }
+
+    /**
+     * Guarda el elemento de forma manual en el almacenamiento local del dispositivo
+     */
+    function saveLocalResourceManual() {
+      const title = elements.localTitleInput ? elements.localTitleInput.value.trim() : "";
+      const desc = elements.localDescInput ? elements.localDescInput.value.trim() : "";
+
+      if (!title || !desc) {
+        showToast("Campos Vacíos", "Por favor completa el nombre y la descripción para procesar.", "warning");
+        return;
+      }
+
+      const calculatedCategory = classifyContentLocally(title + " " + desc);
+
+      const newResource = {
+        nombre: title,
+        categoria: calculatedCategory,
+        descripcion: desc,
+        oferta: tempLocalResource.oferta,
+        linkOficial: tempLocalResource.url,
+        tutorial: tempLocalResource.tutorial
+      };
+
+      items.unshift(newResource);
+      localStorage.setItem('knowledge_repository_local_backup', JSON.stringify(items));
+
+      showToast(
+        "¡Guardado Localmente!", 
+        `Guardado en la categoría "${calculatedCategory}" de forma exitosa.`, 
+        "success"
+      );
+
+      if (elements.resourceForm) elements.resourceForm.reset();
+      toggleLocalInputModal(false);
+      renderCategories();
+      renderData();
+    }
+
+    /**
+     * Modifica de manera dinámica las categorías evaluando las cantidades disponibles
+     */
+    function renderCategories() {
+      const counts = {};
+      items.forEach(item => {
+        counts[item.categoria] = (counts[item.categoria] || 0) + 1;
+      });
+
+      const container = elements.categoryContainer;
+      if (!container) return;
+      container.innerHTML = "";
+      
+      const allPill = createCategoryPill("Todas", items.length, activeCategory === "Todas");
+      container.appendChild(allPill);
+
+      Object.keys(categoryConfig).forEach(cat => {
+        if (cat === "Todas") return;
+        const count = counts[cat] || 0;
+        const pill = createCategoryPill(cat, count, activeCategory === cat);
+        container.appendChild(pill);
+      });
+    }
+
+    /**
+     * Crea los botones estéticos para filtrar en la barra superior del Dashboard
+     */
+    function createCategoryPill(categoryName, count, isActive) {
+      const config = categoryConfig[categoryName] || categoryConfig["Genérica"];
+      const btn = document.createElement('button');
+      
+      btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-semibold flex items-center space-x-2 transition-all duration-150 ${
+        isActive 
+          ? 'bg-brand-600 text-white shadow-md shadow-brand-500/15 ring-1 ring-brand-500' 
+          : 'bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-800 hover:border-slate-300'
+      }`;
+
+      btn.innerHTML = `
+        <i class="${config.icon} ${isActive ? 'text-white' : 'text-slate-500'}"></i>
+        <span>${categoryName}</span>
+        <span class="text-[9px] px-1.5 py-0.2 ${isActive ? 'bg-black/20 text-white' : 'bg-slate-200 text-slate-700'} rounded-md font-extrabold">${count}</span>
+      `;
+
+      btn.addEventListener('click', () => {
+        activeCategory = categoryName;
+        renderCategories();
+        renderData();
+      });
+
+      return btn;
+    }
+
+    /**
+     * Dibuja los datos procesados en Desktop (Tabla) y Mobile (Tarjetas)
+     */
+    function renderData() {
+      const filtered = items.filter(item => {
+        const matchesCategory = (activeCategory === "Todas" || item.categoria === activeCategory);
+        const matchesSearch = !searchFilter || 
+          (item.nombre && item.nombre.toLowerCase().includes(searchFilter)) || 
+          (item.descripcion && item.descripcion.toLowerCase().includes(searchFilter)) ||
+          (item.categoria && item.categoria.toLowerCase().includes(searchFilter));
+        return matchesCategory && matchesSearch;
+      });
+
+      if (elements.counterTotal) elements.counterTotal.innerText = items.length;
+      if (elements.counterFiltered) elements.counterFiltered.innerText = filtered.length;
+
+      if (filtered.length === 0) {
+        if (elements.desktopTableView) elements.desktopTableView.classList.add('hidden');
+        if (elements.mobileCardsView) elements.mobileCardsView.classList.add('hidden');
+        if (elements.loadingState && elements.loadingState.classList.contains('hidden')) {
+          if (elements.emptyState) elements.emptyState.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (elements.emptyState) elements.emptyState.classList.add('hidden');
+
+      // 1. RENDER DESKTOP (TABLA CLARA)
+      const tBody = elements.tableBody;
+      if (tBody) {
+        tBody.innerHTML = "";
+        filtered.forEach(item => {
+          const row = document.createElement('tr');
+          row.className = "hover:bg-slate-50/50 transition-colors duration-100 group border-b border-slate-100";
+          
+          const catStyle = categoryConfig[item.categoria] || categoryConfig["Genérica"];
+          
+          const offerBadge = item.oferta === "Gratis" 
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Gratis</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Pago</span>`;
+
+          const tutorialLink = item.tutorial 
+            ? `<a href="${item.tutorial}" target="_blank" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg transition inline-flex items-center space-x-1 font-semibold" title="Ver Tutorial / Fuente">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span class="text-[10px]">Ver Tutorial</span>
+               </a>`
+            : `<span class="text-slate-400 text-[11px] select-none" title="Sin Tutorial registrado">Sin Tutorial</span>`;
+
+          row.innerHTML = `
+            <td class="p-4 pl-6 font-bold text-slate-800 max-w-[150px] truncate group-hover:text-brand-600 transition" title="${item.nombre}">
+              ${item.nombre}
+            </td>
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold flex items-center space-x-1.5 w-max border ${catStyle.bg}">
+                <i class="${catStyle.icon}"></i>
+                <span>${item.categoria}</span>
+              </span>
+            </td>
+            <td class="p-4 text-slate-500 max-w-xs truncate" title="${item.descripcion}">
+              ${item.descripcion}
+            </td>
+            <td class="p-4 text-center">
+              ${offerBadge}
+            </td>
+            <td class="p-4 text-center">
+              <a href="${item.linkOficial}" target="_blank" class="px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-700 hover:bg-brand-600 hover:text-white hover:border-transparent rounded-lg transition inline-flex items-center space-x-1 font-semibold">
+                <span class="text-[10px]">Visitar</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+              </a>
+            </td>
+            <td class="p-4 text-right pr-6">
+              ${tutorialLink}
+            </td>
+          `;
+          tBody.appendChild(row);
+        });
+      }
+      if (elements.desktopTableView) elements.desktopTableView.classList.remove('hidden');
+
+      // 2. RENDER MOBILE (TARJETAS CLARAS)
+      const mCards = elements.mobileCardsView;
+      if (mCards) {
+        mCards.innerHTML = "";
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = "bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-sm relative overflow-hidden";
+          
+          const catStyle = categoryConfig[item.categoria] || categoryConfig["Genérica"];
+          const offerBadge = item.oferta === "Gratis" 
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Gratis</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Pago</span>`;
+
+          const tutorialBtn = item.tutorial
+            ? `<a href="${item.tutorial}" target="_blank" class="flex-1 text-center py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Ver Tutorial</span>
+               </a>`
+            : `<button disabled class="flex-1 py-2 bg-slate-50 text-slate-400 border border-slate-200/60 rounded-xl text-[11px] font-semibold cursor-not-allowed flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-graduation-cap opacity-50"></i>
+                <span>Sin Tutorial</span>
+               </button>`;
+
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-slate-800 text-xs leading-snug">${item.nombre}</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[9px] font-bold flex items-center space-x-1 border ${catStyle.bg}">
+                  <i class="${catStyle.icon}"></i>
+                  <span>${item.categoria}</span>
+                </span>
+                ${offerBadge}
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              ${item.descripcion}
+            </p>
+
+            <div class="flex items-center space-x-2 pt-2 border-t border-slate-100">
+              ${tutorialBtn}
+              <a href="${item.linkOficial}" target="_blank" class="flex-1 text-center py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1.5 shadow-md shadow-brand-500/10">
+                <span>Web Oficial</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+              </a>
+            </div>
+          `;
+          mCards.appendChild(card);
+        });
+      }
+      if (elements.mobileCardsView) elements.mobileCardsView.classList.remove('hidden');
+    }
+
+    /**
+     * Alterna la visualización del diálogo de ajustes de persistencia
+     */
+    function toggleSettingsModal(open) {
+      const modal = elements.settingsModal;
+      const container = elements.settingsModalContainer;
+      if (!modal || !container) return;
+
+      if (open) {
+        if (elements.modalApiUrl) elements.modalApiUrl.value = getApiUrl();
+        if (elements.backendStorageSelector) elements.backendStorageSelector.value = getStoragePreference();
+        handleStorageSelectorChange();
+        
+        modal.classList.remove('pointer-events-none', 'opacity-0');
+        container.classList.remove('scale-95');
+        container.classList.add('scale-100');
+      } else {
+        modal.classList.add('pointer-events-none', 'opacity-0');
+        container.classList.remove('scale-100');
+        container.classList.add('scale-95');
+      }
+    }
+
+    /**
+     * Adapta la vista del modal de ajustes según el almacenamiento seleccionado
+     */
+    function handleStorageSelectorChange() {
+      const selector = elements.backendStorageSelector;
+      const urlSection = elements.settingsUrlSection;
+      if (!selector || !urlSection) return;
+
+      if (selector.value === 'local') {
+        urlSection.classList.add('hidden');
+      } else {
+        urlSection.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * Alterna la ventana de ingreso manual en Modo Local
+     */
+    function toggleLocalInputModal(open) {
+      const modal = elements.localInputModal;
+      const container = elements.localInputModalContainer;
+      if (!modal || !container) return;
+
+      if (open) {
+        modal.classList.remove('pointer-events-none', 'opacity-0');
+        container.classList.remove('scale-95');
+        container.classList.add('scale-100');
+      } else {
+        modal.classList.add('pointer-events-none', 'opacity-0');
+        container.classList.remove('scale-100');
+        container.classList.add('scale-95');
+        tempLocalResource = null;
+      }
+    }
+
+    /**
+     * Alterna el modal informativo de Troubleshooting
+     */
+    function toggleTroubleshootModal(open) {
+      const modal = elements.troubleshootModal;
+      const container = elements.troubleshootModalContainer;
+      if (!modal || !container) return;
+
+      if (open) {
+        modal.classList.remove('pointer-events-none', 'opacity-0');
+        container.classList.remove('scale-95');
+        container.classList.add('scale-100');
+      } else {
+        modal.classList.add('pointer-events-none', 'opacity-0');
+        container.classList.remove('scale-100');
+        container.classList.add('scale-95');
+      }
+    }
+
+    /**
+     * Asienta las configuraciones definidas por el usuario de forma persistente
+     */
+    function saveSettings() {
+      const storageMode = elements.backendStorageSelector ? elements.backendStorageSelector.value : "cloud";
+      const urlValue = elements.modalApiUrl ? elements.modalApiUrl.value.trim() : "";
+      
+      localStorage.setItem('knowledge_repository_storage_mode', storageMode);
+      localStorage.setItem('knowledge_repository_api_url', urlValue);
+      
+      toggleSettingsModal(false);
+      
+      showToast("Configuración Aplicada", "Preferencias de almacenamiento y API guardadas.", "success");
+      fetchDatabase();
+    }
+
+    // Configurar controladores de eventos
+    function setupEventListeners() {
+      if (elements.resourceForm) elements.resourceForm.addEventListener('submit', handleAddResource);
+      
+      if (elements.searchInput) {
+        elements.searchInput.addEventListener('input', () => {
+          searchFilter = elements.searchInput.value.toLowerCase().trim();
+          renderData();
+        });
+      }
+      
+      if (elements.btnReload) elements.btnReload.addEventListener('click', fetchDatabase);
+
+      // Ajustes de Modal
+      if (elements.btnOpenSettings) elements.btnOpenSettings.addEventListener('click', () => toggleSettingsModal(true));
+      if (elements.btnCloseSettings) elements.btnCloseSettings.addEventListener('click', () => toggleSettingsModal(false));
+      if (elements.btnCancelSettings) elements.btnCancelSettings.addEventListener('click', () => toggleSettingsModal(false));
+      if (elements.btnSaveSettings) elements.btnSaveSettings.addEventListener('click', saveSettings);
+      if (elements.backendStorageSelector) elements.backendStorageSelector.addEventListener('change', handleStorageSelectorChange);
+
+      // Flujos manuales locales
+      if (elements.btnCancelLocal) elements.btnCancelLocal.addEventListener('click', () => toggleLocalInputModal(false));
+      if (elements.btnSaveLocal) elements.btnSaveLocal.addEventListener('click', saveLocalResourceManual);
+
+      // Flujos auxiliares Troubleshooting
+      if (elements.btnTroubleshoot) elements.btnTroubleshoot.addEventListener('click', () => toggleTroubleshootModal(true));
+      if (elements.btnCloseTrouble) elements.btnCloseTrouble.addEventListener('click', () => toggleTroubleshootModal(false));
+      if (elements.btnCloseTroubleOk) elements.btnCloseTroubleOk.addEventListener('click', () => toggleTroubleshootModal(false));
+
+      // Cerrar modales clickeando afuera
+      window.addEventListener('click', (e) => {
+        if (e.target === elements.settingsModal) toggleSettingsModal(false);
+        if (e.target === elements.localInputModal) toggleLocalInputModal(false);
+        if (e.target === elements.troubleshootModal) toggleTroubleshootModal(false);
+      });
+    }
+
+    // Inicializar app de forma segura
+    function initializeApp() {
+      setupEventListeners();
+      fetchDatabase();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeApp);
+    } else {
+      initializeApp();
+    }
+  </script>
+</body>
+</html>
